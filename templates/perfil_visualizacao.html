@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block conteudo %}
+
+<div class="main-content-card">
+    <div class="perfil-publico-container">
+        
+        {# CABEÇALHO DO PERFIL #}
+        <div class="perfil-header">
+            <div class="perfil-info-basica">
+                {% set foto_url = '../static/uploads/' + usuario.foto if usuario.foto else '../static/img/default_user.png' %}
+                <img src="{{ foto_url }}" alt="Foto de Perfil" class="perfil-foto-grande">
+                
+                <div class="perfil-dados">
+                    <h1>{{ usuario.nome }}</h1>
+                    <span class="username">@{{ usuario.username }}</span>
+                    
+                    {% if usuario.biografia %}
+                    <p class="perfil-bio">{{ usuario.biografia }}</p>
+                    {% endif %}
+                    
+                    <div class="perfil-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">{{ total_posts }}</span>
+                            <span class="stat-label">Posts</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">{{ contar_reposts_usuario(usuario.idUser) }}</span>
+                            <span class="stat-label">Reposts</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">{{ usuario.dataCadastro.strftime('%d/%m/%Y') }}</span>
+                            <span class="stat-label">Membro desde</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="perfil-divisor"></div>
+            
+            <div class="perfil-extra-info">
+                {% if usuario.localizacao %}
+                <p><strong>Localização:</strong> {{ usuario.localizacao }}</p>
+                {% endif %}
+                {% if usuario.website %}
+                <p><strong>Website:</strong> <a href="{{ usuario.website }}" target="_blank">{{ usuario.website }}</a></p>
+                {% endif %}
+            </div>
+        </div>
+
+        {# ABAS DE CONTEÚDO #}
+        <div class="perfil-abas">
+            <button class="perfil-aba ativa" data-aba="posts">Posts</button>
+            <button class="perfil-aba" data-aba="reposts">Reposts</button>
+        </div>
+
+        {# ABA DE POSTS ORIGINAIS #}
+        <div class="perfil-conteudo-aba ativa" id="aba-posts">
+            {% if posts_usuario %}
+            <div class="lista-posts-perfil">
+                {% for post in posts_usuario %}
+                <div class="post-item-perfil">
+                    <div class="post-header-perfil">
+                        <span class="post-data">{{ post.dataPost.strftime("%d/%m/%y - %H:%M") }}</span>
+                        <span class="post-stats">
+                             <i class="fa-solid fa-heart"></i> {{ post.total_curtidas or 0 }} • <i class="fa-solid fa-retweet"></i> {{ post.total_reposts or 0 }}
+                        </span>
+                    </div>
+                    <div class="post-content-perfil">
+                        <h4>{{ post.titulo }}</h4>
+                        <p>{{ post.conteudo }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="sem-posts-perfil">
+                <p>📝 {{ usuario.nome }} ainda não fez nenhuma postagem.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        {# ABA DE REPOSTS #}
+        <div class="perfil-conteudo-aba" id="aba-reposts">
+            {% set reposts_usuario = buscar_reposts_por_usuario(usuario.idUser) %}
+            {% if reposts_usuario %}
+            <div class="lista-reposts-perfil">
+                {% for repost in reposts_usuario %}
+                <div class="repost-item-perfil">
+                    <div class="repost-header">
+                        <i class="fa-solid fa-retweet"></i>
+                        <span class="repost-label"> Republicado em {{ repost.dataRepost.strftime("%d/%m/%y - %H:%M") }}</span>
+                    </div>
+                    <div class="post-item-perfil">
+                        <div class="post-header-perfil">
+                            <span class="post-origin">
+                                Post original de <strong>@{{ repost.username }}</strong>
+                            </span>
+                            <span class="post-data">{{ repost.dataPost.strftime("%d/%m/%y - %H:%M") }}</span>
+                        </div>
+                        <div class="post-content-perfil">
+                            <h4>{{ repost.titulo }}</h4>
+                            <p>{{ repost.conteudo }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="sem-reposts-perfil">
+                <p> {{ usuario.nome }} ainda não republicou nenhum post.</p>
+            </div>
+            {% endif %}
+        </div>
+        
+    </div>
+</div>
+
+<script>
+// Funcionalidade das abas
+document.addEventListener('DOMContentLoaded', function() {
+    const abas = document.querySelectorAll('.perfil-aba');
+    const conteudos = document.querySelectorAll('.perfil-conteudo-aba');
+    
+    abas.forEach(aba => {
+        aba.addEventListener('click', function() {
+            const abaAlvo = this.getAttribute('data-aba');
+            
+            // Atualizar estado das abas
+            abas.forEach(a => a.classList.remove('ativa'));
+            this.classList.add('ativa');
+            
+            // Mostrar conteúdo correto
+            conteudos.forEach(conteudo => {
+                conteudo.classList.remove('ativa');
+                if (conteudo.id === `aba-${abaAlvo}`) {
+                    conteudo.classList.add('ativa');
+                }
+            });
+        });
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,1002 @@
+{% extends 'base.html' %}
+{% block conteudo %}
+
+<style>
+/* ================================================== */
+/* DASHBOARD STYLES - ATUALIZADO */
+/* ================================================== */
+.dashboard-container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.dashboard-container h1 {
+    color: #8C0707;
+    text-align: center;
+    margin-bottom: 30px;
+    font-family: 'Raleway', sans-serif;
+    font-size: 2.5rem;
+}
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    background: linear-gradient(145deg, #f0e2c4, #e5d4ad);
+    padding: 25px 20px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: 2px solid #d0be96;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.stat-card h3 {
+    color: #8C0707;
+    margin-bottom: 15px;
+    font-size: 1rem;
+    font-family: 'Raleway', sans-serif;
+}
+
+.stat-card .stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #3e8c07;
+    display: block;
+}
+
+.dashboard-section {
+    background: linear-gradient(145deg, #f0e2c4, #e5d4ad);
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: 2px solid #d0be96;
+}
+
+.dashboard-section h2 {
+    color: #8C0707;
+    margin-bottom: 25px;
+    font-family: 'Raleway', sans-serif;
+    border-bottom: 2px solid #d0be96;
+    padding-bottom: 10px;
+}
+
+.admin-management {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.admin-form {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border: 1px solid #d0be96;
+}
+
+.admin-form h3 {
+    margin-top: 0;
+    color: #8C0707;
+    border-bottom: 2px solid #3e8c07;
+    padding-bottom: 10px;
+    font-family: 'Raleway', sans-serif;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: bold;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: 1px solid #d0be96;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+    border-color: #3e8c07;
+    box-shadow: 0 0 8px rgba(62, 140, 7, 0.4);
+    outline: none;
+}
+
+.btn-success, .btn-danger, .btn-warning, .btn-info {
+    background: linear-gradient(135deg, #3e8c07, #2dbe05);
+    color: white;
+    font-weight: bold;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 0.9rem;
+}
+
+.btn-success:hover {
+    background: linear-gradient(135deg, #2dbe05, #3e8c07);
+    transform: scale(1.05);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #D91807, #8C0707);
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #8C0707, #D91807);
+    transform: scale(1.05);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #ffc107, #ff9800);
+    color: #333;
+}
+
+.btn-warning:hover {
+    background: linear-gradient(135deg, #ff9800, #ffc107);
+    transform: scale(1.05);
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+}
+
+.btn-info:hover {
+    background: linear-gradient(135deg, #138496, #17a2b8);
+    transform: scale(1.05);
+}
+
+.btn-small {
+    padding: 8px 15px;
+    font-size: 0.8rem;
+}
+
+.admins-list {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.users-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.summary-item {
+    background: rgba(255, 255, 255, 0.8);
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    border: 1px solid #d0be96;
+}
+
+.summary-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #3e8c07;
+}
+
+.summary-label {
+    display: block;
+    color: #666;
+    margin-top: 5px;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.users-table th,
+.users-table td {
+    padding: 15px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e5d4ad;
+}
+
+.users-table th {
+    background: linear-gradient(135deg, #d0be96, #e5d4ad);
+    color: #8C0707;
+    font-weight: bold;
+    font-family: 'Raleway', sans-serif;
+}
+
+.users-table tr:nth-child(even) {
+    background-color: #f9f5eb;
+}
+
+.users-table tr:hover {
+    background-color: #f0e2c4;
+}
+
+.admin-row {
+    background-color: #fff9e6 !important;
+    border-left: 4px solid #ffd700;
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: bold;
+}
+
+.badge.admin {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+    color: #856404;
+}
+
+.badge.user {
+    background: linear-gradient(135deg, #6c757d, #868e96);
+    color: white;
+}
+
+.badge-you {
+    color: #3e8c07;
+    font-weight: bold;
+    font-size: 0.8em;
+}
+
+.status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.8em;
+}
+
+.status.ativo {
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    color: #155724;
+}
+
+.status.banido {
+    background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+    color: #721c24;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.text-muted {
+    color: #666;
+    font-style: italic;
+}
+
+.sem-dados {
+    text-align: center;
+    color: #666;
+    padding: 40px;
+    font-style: italic;
+    background: rgba(255,255,255,0.5);
+    border-radius: 10px;
+    border: 2px dashed #d0be96;
+}
+
+/* ================================================== */
+/* ESTILOS PARA A SEÇÃO DE POSTS */
+/* ================================================== */
+
+.posts-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.posts-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.posts-table th,
+.posts-table td {
+    padding: 15px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e5d4ad;
+}
+
+.posts-table th {
+    background: linear-gradient(135deg, #d4c29a, #dfcda6);
+    color: #8c0707;
+    font-weight: bold;
+    font-family: 'Raleway', sans-serif;
+}
+
+.posts-table tr:nth-child(even) {
+    background-color: #f9f5eb;
+}
+
+.posts-table tr:hover {
+    background-color: #f0e2c4;
+}
+
+.stat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 0.9em;
+}
+
+/* ================================================== */
+/* ESTILOS PARA MODAIS */
+/* ================================================== */
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background: linear-gradient(145deg, #ffffff, #faf8f5);
+    margin: 10% auto;
+    padding: 30px;
+    border-radius: 15px;
+    width: 80%;
+    max-width: 600px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    border: 2px solid #d0be96;
+    position: relative;
+}
+
+.close-modal {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    font-size: 28px;
+    font-weight: bold;
+    color: #8C0707;
+    cursor: pointer;
+}
+
+.close-modal:hover {
+    color: #D91807;
+}
+
+/* ================================================== */
+/* RESPONSIVIDADE */
+/* ================================================== */
+
+@media (max-width: 768px) {
+    .admin-management {
+        grid-template-columns: 1fr;
+    }
+    
+    .dashboard-stats {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+    
+    .users-summary {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+    
+    .actions {
+        flex-direction: column;
+    }
+    
+    .actions .btn-small {
+        margin-bottom: 5px;
+    }
+    
+    .posts-table {
+        font-size: 0.9em;
+    }
+    
+    .posts-table th,
+    .posts-table td {
+        padding: 10px 8px;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 5% auto;
+        padding: 20px;
+    }
+}
+</style>
+
+<div class="dashboard-container">
+    <h1><i class="fa-solid fa-table-columns"></i> Dashboard Administrativo</h1>
+    
+    {# MENSAGENS FLASH #}
+    <div id="flash-messages">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                <p class="mensagem flash-message">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    {# ESTATÍSTICAS RÁPIDAS #}
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <h3><i class="fa-solid fa-file"></i> Total de Posts</h3>
+            <span class="stat-number">{{ estatisticas.total_posts if estatisticas else 0 }}</span>
+        </div>
+        <div class="stat-card">
+            <h3><i class="fa-solid fa-people-line"></i> Usuários Ativos</h3>
+            <span class="stat-number">{{ estatisticas.total_usuarios if estatisticas else 0 }}</span>
+        </div>
+        <div class="stat-card">
+            <h3><i class="fa-solid fa-ban"></i> Usuários Banidos</h3>
+            <span class="stat-number">{{ estatisticas.total_banidos if estatisticas else 0 }}</span>
+        </div>
+        <div class="stat-card">
+            <h3><i class="fa-solid fa-heart"></i> Total Curtidas</h3>
+            <span class="stat-number">{{ estatisticas.total_curtidas if estatisticas else 0 }}</span>
+        </div>
+        <div class="stat-card">
+            <h3><i class="fa-solid fa-retweet"></i> Total Reposts</h3>
+            <span class="stat-number">{{ estatisticas.total_reposts if estatisticas else 0 }}</span>
+        </div>
+    </div>
+
+    {# GERENCIAMENTO DE ADMINISTRADORES #}
+    <div class="dashboard-section">
+        <h2><i class="fa-solid fa-crown"></i> Gerenciar Administradores</h2>
+        
+        <div class="admin-management">
+            {# FORMULÁRIO PARA ADICIONAR ADMIN #}
+            <div class="admin-form">
+                <h3><i class="fa-solid fa-plus"></i> Adicionar Administrador</h3>
+                <form action="/tornar_admin" method="POST" id="formTornarAdmin">
+                    <div class="form-group">
+                        <label for="idUser">ID do Usuário:</label>
+                        <input type="number" id="idUser" name="idUser" required 
+                               placeholder="Digite o ID do usuário" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="senha_admin">Sua Senha de Admin:</label>
+                        <input type="password" id="senha_admin" name="senha_admin" required 
+                               placeholder="Digite sua senha para confirmar">
+                    </div>
+                    <button type="submit" class="btn-success btn-small"><i class="fa-solid fa-crown"></i> Tornar Administrador</button>
+                </form>
+            </div>
+
+            {# FORMULÁRIO PARA REMOVER ADMIN #}
+            <div class="admin-form">
+                <h3><i class="fa-solid fa-minus"></i> Remover Administrador</h3>
+                <form action="/remover_admin" method="POST" id="formRemoverAdmin">
+                    <div class="form-group">
+                        <label for="idUserRemove">ID do Usuário:</label>
+                        <input type="number" id="idUserRemove" name="idUser" required 
+                               placeholder="Digite o ID do usuário" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="senha_admin_remove">Sua Senha de Admin:</label>
+                        <input type="password" id="senha_admin_remove" name="senha_admin" required 
+                               placeholder="Digite sua senha para confirmar">
+                    </div>
+                    <button type="submit" class="btn-danger btn-small"><i class="fa-solid fa-trash"></i> Remover Administrador</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {# LISTA COMPLETA DE USUÁRIOS #}
+    <div class="dashboard-section">
+        <h2><i class="fa-solid fa-people-line"></i> Gerenciar Todos os Usuários</h2>
+        
+        <div class="users-summary">
+            <div class="summary-item">
+                <span class="summary-number">{{ usuarios|length }}</span>
+                <span class="summary-label">Total de Usuários</span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Nome</th>
+                        <th>Posts</th>
+                        <th>Tipo</th>
+                        <th>Status</th>
+                        <th>Cadastro</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr class="{% if usuario.admin %}admin-row{% endif %}">
+                        <td>{{ usuario.idUser }}</td>
+                        <td>
+                            <strong>@{{ usuario.username }}</strong>
+                            {% if usuario.username == session.get('usuario') %}
+                            <span class="badge-you">(Você)</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ usuario.nome }}</td>
+                        <td>{{ usuario.total_posts }}</td>
+                        <td>
+                            {% if usuario.admin %}
+                            <span class="badge admin"><i class="fa-solid fa-crown"></i> </span>
+                            {% else %}
+                            <span class="badge user"><i class="fa-solid fa-user"></i> </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if usuario.ativo %}
+                            <span class="status ativo"><i class="fa-solid fa-check"></i></span>
+                            {% else %}
+                            <span class="status banido"><i class="fa-solid fa-ban"></i>  Banido</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {{ usuario.dataCadastro.strftime('%d/%m/%Y') }}
+                        </td>
+                        <td class="actions">
+                            {# Botão Banir/Desbanir #}
+                            {% if usuario.ativo %}
+                            <a href="/banir_usuario/{{ usuario.idUser }}/banir" class="btn-warning btn-small" 
+                               onclick="return confirm('Tem certeza que deseja banir @{{ usuario.username }}?')">
+                                <i class="fa-solid fa-ban"></i>  Banir
+                            </a>
+                            {% else %}
+                            <a href="/banir_usuario/{{ usuario.idUser }}/desbanir" class="btn-success btn-small"
+                               onclick="return confirm('Tem certeza que deseja desbanir @{{ usuario.username }}?')">
+                                ✅ Desbanir
+                            </a>
+                            {% endif %}
+                            
+                            {# Botão Resetar Senha #}
+                            <a href="/resetar_senha/{{ usuario.idUser }}" class="btn-info btn-small"
+                               onclick="return confirm('Resetar senha de @{{ usuario.username }} para 123456?')">
+                                <i class="fa-solid fa-key"></i> Resetar Senha
+                            </a>
+                            
+                            {# Botão Tornar Admin (apenas para usuários não-admin) #}
+                            {% if not usuario.admin %}
+                            <button type="button" class="btn-success btn-small tornar-admin-btn" 
+                                    data-userid="{{ usuario.idUser }}" 
+                                    data-username="{{ usuario.username }}">
+                                <i class="fa-solid fa-crown"></i> Tornar Admin
+                            </button>
+                            {% endif %}
+                            
+                            {# Botão Excluir (não mostrar para o próprio usuário) #}
+                            {% if usuario.username != session.get('usuario') %}
+                            <button type="button" class="btn-danger btn-small excluir-usuario-btn" 
+                                    data-userid="{{ usuario.idUser }}" 
+                                    data-username="{{ usuario.username }}">
+                                <i class="fa-solid fa-trash"></i> Excluir
+                            </button>
+                            {% else %}
+                            <span class="text-muted">Você</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {# SEÇÃO DE GERENCIAMENTO DE POSTS #}
+    <div class="dashboard-section">
+        <h2><i class="fa-solid fa-file-lines"></i> Gerenciar Posts</h2>
+        
+        <div class="posts-summary">
+            <div class="summary-item">
+                <span class="summary-number">{{ estatisticas.total_posts if estatisticas else 0 }}</span>
+                <span class="summary-label">Total de Posts</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-number">{{ estatisticas.total_curtidas if estatisticas else 0 }}</span>
+                <span class="summary-label">Total de Curtidas</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-number">{{ estatisticas.total_reposts if estatisticas else 0 }}</span>
+                <span class="summary-label">Total de Reposts</span>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="posts-table">
+                <thead>
+                    <tr>
+                        <th>ID Post</th>
+                        <th>Título</th>
+                        <th>Autor</th>
+                        <th>ID Autor</th>
+                        <th>Data</th>
+                        <th>Curtidas</th>
+                        <th>Reposts</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if posts and posts|length > 0 %}
+                        {% for post in posts %}
+                        <tr>
+                            <td>{{ post.idPost }}</td>
+                            <td>
+                                <strong>{{ post.titulo|truncate(30) }}</strong>
+                                <br>
+                                <small>{{ post.conteudo|truncate(50) }}</small>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    {% if post.foto %}
+                                        <img src="{{ url_for('static', filename='uploads/' + post.foto) }}" 
+                                             alt="{{ post.username }}" 
+                                             style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;">
+                                    {% else %}
+                                        <div style="width: 30px; height: 30px; border-radius: 50%; background: #d0be96; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fa-solid fa-user" style="color: #666; font-size: 14px;"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <strong>@{{ post.username }}</strong><br>
+                                        <small>{{ post.nome }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ post.idUser }}</td>
+                            <td>
+                                {{ post.dataPost.strftime('%d/%m/%Y') }}<br>
+                                <small>{{ post.dataPost.strftime('%H:%M') }}</small>
+                            </td>
+                            <td>
+                                <span class="stat-badge">
+                                    <i class="fa-solid fa-heart" style="color: #e74c3c;"></i>
+                                    {{ post.total_curtidas }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="stat-badge">
+                                    <i class="fa-solid fa-retweet" style="color: #27ae60;"></i>
+                                    {{ post.total_reposts }}
+                                </span>
+                            </td>
+                            <td class="actions">
+                                <a href="#" class="btn-info btn-small view-post-btn" 
+                                   data-postid="{{ post.idPost }}"
+                                   data-titulo="{{ post.titulo }}"
+                                   data-conteudo="{{ post.conteudo }}"
+                                   data-username="{{ post.username }}"
+                                   data-data="{{ post.dataPost.strftime('%d/%m/%Y %H:%M') }}">
+                                    <i class="fa-solid fa-eye"></i> Ver
+                                </a>
+                                
+                                <a href="#" class="btn-danger btn-small delete-post-btn" 
+                                   data-postid="{{ post.idPost }}"
+                                   data-titulo="{{ post.titulo }}"
+                                   data-username="{{ post.username }}">
+                                    <i class="fa-solid fa-trash"></i> Excluir
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="sem-dados">
+                                <i class="fa-solid fa-file-circle-exclamation" style="font-size: 2rem; margin-bottom: 10px;"></i><br>
+                                Nenhum post encontrado.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        
+        {# PAGINAÇÃO SIMPLES #}
+        {% if posts and posts|length > 0 %}
+        <div class="pagination" style="margin-top: 20px; text-align: center;">
+            <span class="text-muted">
+                Mostrando {{ posts|length }} posts
+            </span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{# MODAL PARA VISUALIZAR POST #}
+<div id="viewPostModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h3><i class="fa-solid fa-file-lines"></i> Detalhes do Post</h3>
+        <div id="postDetails">
+            <!-- Os detalhes do post serão inseridos aqui via JavaScript -->
+        </div>
+    </div>
+</div>
+
+{# MODAL PARA CONFIRMAR EXCLUSÃO #}
+<div id="deletePostModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h3><i class="fa-solid fa-triangle-exclamation" style="color: #D91807;"></i> Confirmar Exclusão</h3>
+        <div id="deletePostDetails">
+            <!-- Os detalhes do post para exclusão serão inseridos aqui -->
+        </div>
+        <form id="deletePostForm" method="POST" action="#">
+            <input type="hidden" id="deletePostId" name="idPost">
+            <div class="form-group">
+                <label for="adminPasswordDelete">Digite sua senha de administrador:</label>
+                <input type="password" id="adminPasswordDelete" name="senha_admin" required 
+                       placeholder="Sua senha para confirmar">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn-danger">
+                    <i class="fa-solid fa-trash"></i> Confirmar Exclusão
+                </button>
+                <button type="button" class="btn-cancelar close-modal">
+                    <i class="fa-solid fa-times"></i> Cancelar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Função para tornar admin
+function tornarAdmin(idUser, username) {
+    const senha = prompt(`Digite sua senha de administrador para tornar @${username} em administrador:`);
+    if (senha) {
+        // Criar um formulário dinâmico para enviar a requisição
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/tornar_admin';
+        
+        const inputId = document.createElement('input');
+        inputId.type = 'hidden';
+        inputId.name = 'idUser';
+        inputId.value = idUser;
+        
+        const inputSenha = document.createElement('input');
+        inputSenha.type = 'hidden';
+        inputSenha.name = 'senha_admin';
+        inputSenha.value = senha;
+        
+        form.appendChild(inputId);
+        form.appendChild(inputSenha);
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Função para excluir usuário
+function excluirUsuario(idUser, username) {
+    const senha = prompt(`ATENÇÃO: Esta ação é irreversível!\n\nDigite sua senha de administrador para excluir permanentemente @${username} e todos os seus posts:`);
+    if (senha) {
+        // Criar um formulário dinâmico para enviar a requisição
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/excluir_usuario_permanente/${idUser}`;
+        
+        const inputSenha = document.createElement('input');
+        inputSenha.type = 'hidden';
+        inputSenha.name = 'senha_admin_confirmacao';
+        inputSenha.value = senha;
+        
+        form.appendChild(inputSenha);
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Função para visualizar post
+function viewPost(postId, titulo, conteudo, username, data) {
+    const modal = document.getElementById('viewPostModal');
+    const postDetails = document.getElementById('postDetails');
+    
+    postDetails.innerHTML = `
+        <div style="background: white; padding: 20px; border-radius: 10px; border: 1px solid #e5d4ad;">
+            <h4 style="color: #8C0707; margin-bottom: 15px;">${titulo}</h4>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #e5d4ad;">
+                <i class="fa-solid fa-user" style="color: #666;"></i>
+                <div>
+                    <strong>Autor:</strong> @${username}<br>
+                    <small><strong>Data:</strong> ${data}</small>
+                </div>
+            </div>
+            <div style="line-height: 1.6; color: #333;">
+                ${conteudo.replace(/\n/g, '<br>')}
+            </div>
+            <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #e5d4ad; color: #666;">
+                <small><strong>ID do Post:</strong> ${postId}</small>
+            </div>
+        </div>
+    `;
+    
+    modal.style.display = 'block';
+}
+
+// Função para excluir post
+function deletePost(postId, titulo, username) {
+    const modal = document.getElementById('deletePostModal');
+    const deleteDetails = document.getElementById('deletePostDetails');
+    
+    deleteDetails.innerHTML = `
+        <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ffeaa7;">
+            <p style="margin: 0; color: #856404;">
+                <i class="fa-solid fa-exclamation-triangle"></i>
+                <strong>Atenção:</strong> Esta ação é irreversível!
+            </p>
+        </div>
+        <p><strong>Post a ser excluído:</strong></p>
+        <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #e5d4ad; margin-bottom: 15px;">
+            <p><strong>Título:</strong> ${titulo}</p>
+            <p><strong>Autor:</strong> @${username}</p>
+            <p><strong>ID do Post:</strong> ${postId}</p>
+        </div>
+        <p style="color: #D91807; font-weight: bold;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Todos os dados relacionados (curtidas, reposts) também serão excluídos.
+        </p>
+    `;
+    
+    document.getElementById('deletePostId').value = postId;
+    modal.style.display = 'block';
+}
+
+// Event Listeners quando o DOM estiver carregado
+document.addEventListener('DOMContentLoaded', function() {
+    // Botões Tornar Admin
+    const tornarAdminBtns = document.querySelectorAll('.tornar-admin-btn');
+    tornarAdminBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const userId = this.getAttribute('data-userid');
+            const username = this.getAttribute('data-username');
+            tornarAdmin(userId, username);
+        });
+    });
+    
+    // Botões Excluir Usuário
+    const excluirUsuarioBtns = document.querySelectorAll('.excluir-usuario-btn');
+    excluirUsuarioBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const userId = this.getAttribute('data-userid');
+            const username = this.getAttribute('data-username');
+            excluirUsuario(userId, username);
+        });
+    });
+    
+    // Botões Ver Post
+    const viewPostBtns = document.querySelectorAll('.view-post-btn');
+    viewPostBtns.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const postId = this.getAttribute('data-postid');
+            const titulo = this.getAttribute('data-titulo');
+            const conteudo = this.getAttribute('data-conteudo');
+            const username = this.getAttribute('data-username');
+            const data = this.getAttribute('data-data');
+            viewPost(postId, titulo, conteudo, username, data);
+        });
+    });
+    
+    // Botões Excluir Post
+    const deletePostBtns = document.querySelectorAll('.delete-post-btn');
+    deletePostBtns.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const postId = this.getAttribute('data-postid');
+            const titulo = this.getAttribute('data-titulo');
+            const username = this.getAttribute('data-username');
+            deletePost(postId, titulo, username);
+        });
+    });
+    
+    // Fechar modais
+    const closeModalBtns = document.querySelectorAll('.close-modal');
+    const modals = document.querySelectorAll('.modal');
+    
+    closeModalBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            modals.forEach(modal => {
+                modal.style.display = 'none';
+            });
+        });
+    });
+    
+    // Fechar modal ao clicar fora
+    window.addEventListener('click', function(e) {
+        modals.forEach(modal => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    });
+    
+    // Formulário de exclusão de post
+    const deletePostForm = document.getElementById('deletePostForm');
+    if (deletePostForm) {
+        deletePostForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const postId = document.getElementById('deletePostId').value;
+            const password = document.getElementById('adminPasswordDelete').value;
+            
+            // Criar formulário dinâmico para exclusão
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/excluirpost/${postId}`;
+            
+            // Adicionar campo de senha se necessário
+            const inputSenha = document.createElement('input');
+            inputSenha.type = 'hidden';
+            inputSenha.name = 'senha_admin';
+            inputSenha.value = password;
+            form.appendChild(inputSenha);
+            
+            document.body.appendChild(form);
+            form.submit();
+        });
+    }
+    
+    // Faz mensagens desaparecerem após 3 segundos
+    const mensagens = document.querySelectorAll('.flash-message');
+    mensagens.forEach(function(mensagem) {
+        setTimeout(function() {
+            mensagem.style.opacity = '0';
+            mensagem.style.transition = 'opacity 0.5s ease';
+            
+            setTimeout(function() {
+                if (mensagem.parentNode) {
+                    mensagem.parentNode.removeChild(mensagem);
+                }
+            }, 500);
+            
+        }, 3000);
+    });
+});
+</script>
+
+{% endblock %}

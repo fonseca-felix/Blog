@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Café</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <script src="https://kit.fontawesome.com/9cd0a2cc37.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+    
+    {% block conteudo %}{% endblock %}
+</main>
+
+
+<script>
+    // Função global para fazer mensagens flash desaparecerem automaticamente
+    document.addEventListener('DOMContentLoaded', function() {
+        const mensagens = document.querySelectorAll('.mensagem');
+        
+        mensagens.forEach(function(mensagem) {
+            setTimeout(function() {
+                mensagem.style.opacity = '0';
+                mensagem.style.transition = 'opacity 0.5s ease';
+                
+                setTimeout(function() {
+                    if (mensagem.parentNode) {
+                        mensagem.parentNode.removeChild(mensagem);
+                    }
+                }, 500);
+                
+            }, 3000);
+        });
+    });
+</script>
+
+</body>
+</html>

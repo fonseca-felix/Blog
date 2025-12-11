@@ -1,0 +1,61 @@
+{% extends 'base2.html' %}
+{% block conteudo %}
+
+<div id="login">
+    <div class="login-container">
+        <!-- Lado Esquerdo - Apresentação -->
+        <div class="login-left">
+            <div class="coffee-bean coffee-bean-1"></div>
+            <div class="coffee-bean coffee-bean-2"></div>
+            <div class="coffee-bean coffee-bean-3"></div>
+            
+            <div class="coffee-badge">Blog Café</div>
+            <h1>BEM-VINDO DE VOLTA</h1>
+            <p>Entre em sua conta e continue compartilhando suas melhores histórias e experiências com nossa comunidade.</p>
+            
+            <div class="coffee-features">
+                <div class="coffee-feature">
+                    <div class="coffee-icon">✓</div>
+                    <span>Compartilhe suas experiências</span>
+                </div>
+                <div class="coffee-feature">
+                    <div class="coffee-icon">✓</div>
+                    <span>Conecte-se com outros amantes de café</span>
+                </div>
+                <div class="coffee-feature">
+                    <div class="coffee-icon">✓</div>
+                    <span>Descubra novas histórias</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lado Direito - Formulário -->
+        <div class="login-right">
+            <div class="form-header">
+                <h2>Login</h2>
+                <p>Entre em sua conta para continuar</p>
+            </div>
+
+            <form action="/login" method="POST">
+                <div class="form-group">
+                    <label for="username">Usuário</label>
+                    <input type="text" id="username" name="user" class="form-control" placeholder="Digite seu usuário" autocomplete="off" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" name="senha" class="form-control" placeholder="Digite sua senha" autocomplete="off" required>
+                </div>
+
+                <button type="submit" class="btn-primary">ENTRAR</button>
+   
+                <div class="signup-link">
+                    Não tem uma conta? <a href="/cadastro">Cadastre-se agora</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+

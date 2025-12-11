@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% block conteudo %}
+
+<div id="perfil" class="main-content-card">
+    
+    <h2>Meu Perfil</h2>
+    
+    {# Exibir mensagens de flash (sucesso ou erro) #}
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for message in messages %}
+                    <p class="mensagem">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="perfil-container">
+        
+        {# Lado Esquerdo: Foto de Perfil #}
+        <div class="col-foto">
+            <h3>Foto Atual</h3>
+            {% set foto_url = '../static/uploads/' + usuario.foto if usuario.foto else '../static/img/default_user.png' %}
+            <img src="{{ foto_url }}" alt="Foto de Perfil" class="perfil-foto-grande">
+
+            {# Formulário de Upload de Foto #}
+            <div class="form-upload">
+                <form action="/upload_foto" method="POST" enctype="multipart/form-data">
+                    <h4>Mudar Foto</h4>
+                    <input type="file" name="foto" accept="image/png, image/jpeg, image/gif" required>
+                    <button type="submit">Atualizar Foto</button>
+                    <p class="nota">Use JPG, JPEG, PNG ou GIF.</p>
+                </form>
+            </div>
+        </div>
+
+        {# Lado Direito: Formulário de Atualização de Dados #}
+        <div class="col-dados">
+            <h3>Dados Pessoais</h3>
+            <form class="form-perfil" action="/perfil" method="POST">
+                
+                <label for="nome">Nome</label>
+                <input type="text" id="nome" name="nome" placeholder="Nome completo" 
+                       value="{{ usuario.nome }}" autocomplete="off" required>
+                
+                <label for="user">Usuário</label>
+                <input type="text" id="user" name="user" placeholder="Nome de usuário" 
+                       value="{{ usuario.username }}" autocomplete="off" required>
+
+                <label for="biografia">Biografia</label>
+                <textarea id="biografia" name="biografia" placeholder="Escreva uma breve biografia sobre você..." 
+                         autocomplete="off" maxlength="500">{{ usuario.biografia if usuario.biografia else '' }}</textarea>
+                <p class="nota">Máximo 500 caracteres. Sua biografia aparecerá no seu perfil público.</p>
+
+                <p class="nota">O campo abaixo é para mudar sua senha. Deixe em branco para manter a atual.</p>
+                <label for="senha">Nova Senha</label>
+                <input type="password" id="senha" name="senha" placeholder="Nova Senha (opcional)" autocomplete="off">
+                
+                <button type="submit">Salvar Alterações</button>
+            </form>
+        </div>
+        
+    </div>
+</div>
+
+<style>
+/* Estilos básicos para o perfil */
+#perfil {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.perfil-container {
+    display: flex;
+    gap: 30px;
+    margin-top: 20px;
+}
+
+.col-foto, .col-dados {
+    flex: 1;
+}
+
+.perfil-foto-grande {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-bottom: 20px;
+    border: 3px solid #3e8c07;
+    display: block;
+}
+
+.form-perfil label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+    color: #333;
+}
+
+.form-perfil input[type="text"],
+.form-perfil input[type="password"],
+.form-perfil textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 5px;
+    border: 1px solid #d0be96;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-perfil textarea {
+    height: 120px;
+    resize: vertical;
+    min-height: 100px;
+}
+
+.form-perfil input:focus,
+.form-perfil textarea:focus {
+    border-color: #3e8c07;
+    box-shadow: 0 0 8px rgba(62, 140, 7, 0.3);
+    outline: none;
+}
+
+.form-perfil button, .form-upload button {
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #3e8c07, #2dbe05);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    margin-top: 20px;
+    font-weight: bold;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-perfil button:hover, .form-upload button:hover {
+    background: linear-gradient(135deg, #2dbe05, #3e8c07);
+    transform: scale(1.05);
+    box-shadow: 0 0 10px #2dbe05;
+}
+
+.form-upload {
+    border: 2px dashed #d0be96;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 10px;
+    text-align: center;
+    background: rgba(240, 226, 196, 0.3);
+}
+
+.form-upload h4 {
+    margin: 0 0 15px 0;
+    color: #8C0707;
+}
+
+.form-upload input[type="file"] {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 8px;
+    border: 1px solid #d0be96;
+    border-radius: 5px;
+    background: white;
+}
+
+.nota {
+    font-size: 0.8em;
+    color: #666;
+    margin: 5px 0;
+    font-style: italic;
+}
+
+/* Estilos para mensagens de flash */
+.flash-messages {
+    margin-bottom: 20px;
+}
+
+.mensagem {
+    padding: 12px 20px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    font-weight: bold;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .perfil-container {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    #perfil {
+        padding: 15px;
+    }
+}
+</style>
+
+{% endblock %}

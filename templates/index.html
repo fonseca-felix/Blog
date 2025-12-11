@@ -1,0 +1,397 @@
+{% extends 'base.html' %}
+{% block conteudo %}
+    
+    <div class="inicio">
+        {# COLUNA ESQUERDA - PERFIL DO USUÁRIO #}
+        <div class="col-esquerda">
+            {% if 'usuario' in session %}
+                {% if is_admin() %}
+                {# PERFIL DE ADMIN (MASTER OU CONCEDIDO) #}
+                <div class="perfil-lateral admin">
+                    <img src="../static/img/padrao.jpg" alt="Admin" class="perfil-foto-lateral">
+                    {% if session['usuario'] == USUARIO_ADMIN %}
+                    <h3 style="color: #ffd700;">👑 Administrador Master</h3>
+                    <p class="username" style="color: #ffd700; background: rgba(255, 215, 0, 0.1);">@{{ session['usuario'] }}</p>
+                    {% else %}
+                    <h3 style="color: #ffd700;">👑 Administrador</h3>
+                    <p class="username" style="color: #ffd700; background: rgba(255, 215, 0, 0.1);">@{{ session['usuario'] }}</p>
+                    {% endif %}
+                    <div class="biografia">
+                        <p>💼 Painel de administração do blog</p>
+                        <p>📊 Gerencie usuários e posts</p>
+                        <p>📝 Pode criar e editar posts</p>
+                    </div>
+                    <div class="estatisticas-pessoais">
+                        <div class="stat-item">
+                            <span class="stat-number">{{ estatisticas_blog.total_posts if estatisticas_blog else 0 }}</span>
+                            <span class="stat-label">Total Posts</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">{{ estatisticas_blog.total_usuarios if estatisticas_blog else 0 }}</span>
+                            <span class="stat-label">Usuários</span>
+                        </div>
+                    </div>
+                </div>
+                
+                {% else %}
+                {# PERFIL DE USUÁRIO COMUM #}
+                <div class="perfil-lateral">
+                    {% set foto_url = '../static/uploads/' + usuario_perfil.foto if usuario_perfil and usuario_perfil.foto else '../static/img/padrao.jpg' %}
+                    <a href="/perfil/{{ session['usuario'] }}" class="foto-perfil-link">
+                        <img src="{{ foto_url }}" alt="Foto de Perfil" class="perfil-foto-lateral">
+                    </a>
+                    <h3>{{ usuario_perfil.nome if usuario_perfil and usuario_perfil.nome else session['usuario'] }}</h3>
+                    <p class="username">@{{ session['usuario'] }}</p>
+                    
+                    {% if usuario_perfil and usuario_perfil.biografia %}
+                    <div class="biografia">
+                        <p>{{ usuario_perfil.biografia }}</p>
+                    </div>
+                    {% else %}
+                    <div class="biografia-vazia">
+                        <p>📝 <a href="/adicionar_biografia" class="link-biografia">Adicione uma biografia</a> no seu perfil!</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="estatisticas-pessoais">
+                        <div class="stat-item">
+                            <span class="stat-number">{{ total_posts_usuario }}</span>
+                            <span class="stat-label">Posts</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">{{ usuario_perfil.dataCadastro.strftime('%d/%m/%Y') if usuario_perfil }}</span>
+                            <span class="stat-label">Membro desde</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            
+            {% else %}
+            {# PERFIL DE VISITANTE #}
+            <div class="perfil-lateral visitante">
+                <img src="../static/img/padrao.jpg" alt="Visitante" class="perfil-foto-lateral">
+                <h3>Visitante</h3>
+                <p class="username">Faça login para ver seu perfil</p>
+                <div class="biografia">
+                    <p>👋 <a href="/login" class="link-biografia">Entre</a> ou <a href="/cadastro" class="link-biografia">cadastre-se</a> para participar!</p>
+                </div>
+                <div class="estatisticas-pessoais">
+                    <div class="stat-item">
+                        <span class="stat-number">{{ estatisticas_blog.total_posts if estatisticas_blog else 0 }}</span>
+                        <span class="stat-label">Posts no Blog</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{ estatisticas_blog.total_usuarios if estatisticas_blog else 0 }}</span>
+                        <span class="stat-label">Usuários</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        {# COLUNA CENTRAL - POSTS #}
+        <div class="col-centro">
+             
+            {# BLOCO DE MENSAGENS FLASH #}
+            <div id="flash-messages">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                        <p class="mensagem flash-message">{{ message }}</p>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            {# Formulário aparece se estiver logado (usuário comum OU admin) #}
+            {% if 'usuario' in session %}
+            <div class="form-post">
+                <form action="{{ '/editarpost/'+ post.idPost|string if post.titulo else'/novopost' }}" method="POST">
+                    <p>Olá,
+                        <strong>
+                            {% if is_admin() %}
+                            <span style="color: #ffd700;">👑 {{ session['usuario'] }}</span>
+                            {% else %}
+                            {{ session['usuario'] }}
+                            {% endif %}
+                        </strong>! O que gostaria de postar hoje?
+                    </p>
+                    
+                    <input type="text" 
+                           name="titulo" 
+                           placeholder="Título da postagem" 
+                           value="{{ post.titulo if post.titulo else '' }}" 
+                           required>
+                           
+                    <textarea name="conteudo" 
+                              placeholder="Escreva aqui..." 
+                              required>{{ post.conteudo if post.conteudo else '' }}</textarea>
+                              
+                    <button type="submit">{{ 'Salvar alterações' if post.titulo else 'Postar' }}</button>
+                    
+                    {% if post.titulo %}
+                        <a href="/" class="btn-cancelar">Cancelar Edição</a>
+                    {% endif %}
+                </form>
+            </div>
+            
+            {% endif %}
+            
+            {# LISTAGEM DE POSTAGENS #}
+            <div class="lista-posts">
+                {% if postagens %}
+                {% for post in postagens %}
+                <div class="post-item">
+                    <div class="post-header">
+                        <a href="/perfil/{{ post.username }}" class="foto-perfil-link">
+                            <img src="{{ '../static/uploads/' + post.foto if post.foto and post.foto != 'None' else '../static/img/default_user.png' }}" 
+                                 alt="Foto de {{ post.username }}" 
+                                 class="post-foto-user"
+                                 onerror="this.src='../static/img/default_user.png'">
+                        </a>
+                        <div class="post-user-info">
+                            <p><strong>
+                                {% if post.admin %}
+                                <span style="color: #ffd700;">👑 {{ post.username }}</span>
+                                {% else %}
+                                {{ post.username }}
+                                {% endif %}
+                            </strong></p>
+                            <p class="post-data">{{ post.dataPost.strftime("%d/%m/%y - %H:%M") }}</p>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <h4>{{ post.titulo }}</h4>
+                        <p>{{ post.conteudo }}</p>
+                    </div>
+                     
+                    <div class="post-actions">
+                        {# Botões de curtir #}
+                        <div class="action-group">
+                            {% if 'usuario' in session %}
+                                {% if not is_admin() %}
+                                    {% set ja_curtiu = verificar_curtida(post.idPost, session.get('idUser')) %}
+                                    <a href="/curtir_post/{{ post.idPost }}" class="action-btn {% if ja_curtiu %}curtido{% endif %}">
+                                        <i class="fa-solid fa-heart"></i>
+                                        <span>{{ post.total_curtidas or 0 }}</span>
+                                    </a>
+                                {% else %}
+                                    <span class="action-btn disabled">
+                                        <i class="fa-solid fa-heart"></i>
+                                        <span>{{ post.total_curtidas or 0 }}</span>
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                <span class="action-btn disabled">
+                                    <i class="fa-solid fa-heart"></i>
+                                    <span>{{ post.total_curtidas or 0 }}</span>
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        {# Botões de repostar #}
+                        <div class="action-group">
+                            {% if 'usuario' in session %}
+                                {% if not is_admin() %}
+                                    {% set ja_repostou = verificar_repost(post.idPost, session.get('idUser')) %}
+                                    <a href="/repostar_post/{{ post.idPost }}" class="action-btn {% if ja_repostou %}repostado{% endif %}">
+                                        <i class="fa-solid fa-retweet"></i>
+                                        <span>{{ post.total_reposts or 0 }}</span>
+                                    </a>
+                                {% else %}
+                                    <span class="action-btn disabled">
+                                        <i class="fa-solid fa-retweet"></i>
+                                        <span>{{ post.total_reposts or 0 }}</span>
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                <span class="action-btn disabled">
+                                    <i class="fa-solid fa-retweet"></i>
+                                    <span>{{ post.total_reposts or 0 }}</span>
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        {# Botões de editar/excluir #}
+                        <div class="action-group">
+                            {% if 'usuario' in session %}
+                                {% if (post.idUser|string) == (session.get('idUser')|string) %}
+                                <a href="/editarpost/{{ post.idPost }}" class="action-btn">
+                                    <i class="fa-solid fa-pencil"></i>
+                                </a>
+                                {% endif %}
+
+                                {% if (post.idUser|string) == (session.get('idUser')|string) or is_admin() %}
+                                <a href="/excluirpost/{{ post.idPost }}" onclick="return confirm('Confirma a exclusão?')" class="action-btn">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="sem-posts">Nenhuma postagem encontrada ainda. Seja o primeiro a postar!</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {# COLUNA DIREITA - ESTATÍSTICAS E INFORMAÇÕES #}
+        <div class="col-direita">
+            <div class="info-lateral">
+                {% if 'usuario' in session %}
+                    {% if is_admin() %}
+                    {# Estatísticas do Blog - APENAS PARA ADMIN #}
+                    <h4>📊 Estatísticas do Blog</h4>
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <span class="stat-icon">📝</span>
+                            <span class="stat-number">{{ estatisticas_blog.total_posts if estatisticas_blog else 0 }}</span>
+                            <span class="stat-label">Total de Posts</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon">👥</span>
+                            <span class="stat-number">{{ estatisticas_blog.total_usuarios if estatisticas_blog else 0 }}</span>
+                            <span class="stat-label">Usuários Ativos</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon">🚫</span>
+                            <span class="stat-number">{{ estatisticas_blog.total_banidos if estatisticas_blog else 0 }}</span>
+                            <span class="stat-label">Usuários Banidos</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon">👑</span>
+                            <span class="stat-number">
+                                {% set total_admins = 0 %}
+                                {% for usuario in usuarios if usuarios %}
+                                    {% if usuario.admin %}
+                                        {% set total_admins = total_admins + 1 %}
+                                    {% endif %}
+                                {% endfor %}
+                                {{ total_admins }}
+                            </span>
+                            <span class="stat-label">Administradores</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon">❤️</span>
+                            <span class="stat-number">{{ estatisticas_blog.total_curtidas if estatisticas_blog else 0 }}</span>
+                            <span class="stat-label">Curtidas</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon">🔄</span>
+                            <span class="stat-number">{{ estatisticas_blog.total_reposts if estatisticas_blog else 0 }}</span>
+                            <span class="stat-label">Reposts</span>
+                        </div>
+                    </div>
+                    
+                    {% else %}
+                    {# Estatísticas pessoais para usuários normais #}
+                    <h4>📊 Minhas Estatísticas</h4>
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <span class="stat-icon">📝</span>
+                            <span class="stat-number">{{ total_posts_usuario }}</span>
+                            <span class="stat-label">Meus Posts</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon">📅</span>
+                            <span class="stat-number">{{ usuario_perfil.dataCadastro.strftime('%d/%m/%Y') if usuario_perfil else 'N/A' }}</span>
+                            <span class="stat-label">Membro desde</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon">📈</span>
+                            <span class="stat-number">
+                                {% if estatisticas_blog and estatisticas_blog.total_posts > 0 %}
+                                    {{ ((total_posts_usuario / estatisticas_blog.total_posts) * 100)|round(1) }}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </span>
+                            <span class="stat-label">Do Total</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                
+                {% else %}
+                {# Conteúdo para visitantes não logados #}
+                <h4>👋 Bem-vindo!</h4>
+                <div class="visitante-info">
+                    <p>Faça login para:</p>
+                    <ul>
+                        <li>📝 Criar posts</li>
+                        <li>❤️ Curtir conteúdo</li>
+                        <li>🔄 Compartilhar posts</li>
+                        <li>👤 Ter seu perfil</li>
+                    </ul>
+                </div>
+                {% endif %}
+                
+                {# Ações Rápidas #}
+                <div class="acoes-rapidas">
+                    <h5>Ações Rápidas</h5>
+                    {% if 'usuario' in session %}
+                        {% if not is_admin() %}
+                        <a href="/perfil" class="btn-acao">
+                            <i class="fa-solid fa-user"></i>
+                            Editar Perfil
+                        </a>
+                        <a href="/adicionar_biografia" class="btn-acao">
+                            <i class="fa-solid fa-pen"></i>
+                            Adicionar Biografia
+                        </a>
+                        {% else %}
+                        <a href="/dashboard" class="btn-acao">
+                            <i class="fa-solid fa-chart-bar"></i>
+                            Painel Admin
+                        </a>
+                        <a href="/estatisticas" class="btn-acao">
+                            <i class="fa-solid fa-chart-line"></i>
+                            Estatísticas
+                        </a>
+                        {% endif %}
+                    {% else %}
+                    <a href="/login" class="btn-acao">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        Fazer Login
+                    </a>
+                    <a href="/cadastro" class="btn-acao">
+                        <i class="fa-solid fa-user-plus"></i>
+                        Criar Conta
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Faz as mensagens flash desaparecerem após 2 segundos
+        document.addEventListener('DOMContentLoaded', function() {
+            const mensagens = document.querySelectorAll('.flash-message');
+            
+            mensagens.forEach(function(mensagem) {
+                setTimeout(function() {
+                    mensagem.style.opacity = '0';
+                    mensagem.style.transition = 'opacity 0.5s ease';
+                    
+                    setTimeout(function() {
+                        if (mensagem.parentNode) {
+                            mensagem.parentNode.removeChild(mensagem);
+                        }
+                    }, 500);
+                    
+                }, 2000);
+            });
+
+            // Garante que todas as imagens quebradas usem a foto padrão
+            const imagens = document.querySelectorAll('.post-foto-user, .perfil-foto-lateral');
+            imagens.forEach(function(imagem) {
+                imagem.addEventListener('error', function() {
+                    this.src = '../static/img/default_user.png';
+                });
+            });
+        });
+    </script>
+    
+{% endblock %}

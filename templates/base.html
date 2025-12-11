@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Café</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <script src="https://kit.fontawesome.com/9cd0a2cc37.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+    <div class="logo flex align-center">    
+        <h1>Blog</h1>
+        <img src="{{ url_for('static', filename='img/logo-café.png') }}" />
+        <h1>Café</h1>
+    </div>
+    <nav>
+        {% if 'usuario' in session %}
+            {# Botão Home aparece SEMPRE #}
+            <a href="/"><button><i class="fa-solid fa-house"></i> Home</button></a>
+
+            {# Botão Dashboard aparece APENAS para admins #}
+            {% if is_admin() %}
+                <a href="/dashboard"><button><i class="fa-solid fa-table-columns"></i> Dashboard</button></a>
+            {% else %}
+                {# Botão Perfil aparece APENAS para usuários comuns #}
+                <a href="/perfil"><button><i class="fa-solid fa-user"></i> Perfil</button></a>
+            {% endif %}
+
+            {# Botão Logout aparece SEMPRE #}
+            <a href="/logout"><button><i class="fa-solid fa-door-closed"></i> Sair</button></a>
+
+            {# Indicador visual de admin #}
+            {% if is_admin() %}
+                <span style="color: #ffd700; font-weight: bold; margin-left: 15px; display: flex; align-items: center;">
+                    <i class="fa-solid fa-crown" style="margin-right: 5px;"></i>
+                    {% if session['usuario'] == USUARIO_ADMIN %}
+                        Admin Master
+                    {% else %}
+                        Admin
+                    {% endif %}
+                </span>
+            {% endif %}
+        {% else %}
+            <a href="/login"><button><i class="fa-solid fa-key"></i> Login</button></a>
+            <a href="/cadastro"><button><i class="fa-solid fa-id-card"></i> Cadastro</button></a>
+        {% endif %}
+    </nav>
+  
+</header>
+<main>
+    
+    {% block conteudo %}{% endblock %}
+</main>
+
+
+<script>
+    // Função global para fazer mensagens flash desaparecerem automaticamente
+    document.addEventListener('DOMContentLoaded', function() {
+        const mensagens = document.querySelectorAll('.mensagem');
+        
+        mensagens.forEach(function(mensagem) {
+            setTimeout(function() {
+                mensagem.style.opacity = '0';
+                mensagem.style.transition = 'opacity 0.5s ease';
+                
+                setTimeout(function() {
+                    if (mensagem.parentNode) {
+                        mensagem.parentNode.removeChild(mensagem);
+                    }
+                }, 500);
+                
+            }, 3000);
+        });
+    });
+</script>
+
+</body>
+</html>
