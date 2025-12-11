@@ -38,16 +38,25 @@ app.json_encoder = CustomJSONEncoder
 # CONFIGURAÇÃO PARA UPLOAD DE ARQUIVOS
 # -----------------------------------------------------------------
 
-UPLOAD_FOLDER = 'static/uploads'  # Pasta onde as fotos serão salvas
+# Usa caminho absoluto para evitar problemas de permissão/paths em
+# ambientes como PythonAnywhere. Garante que a pasta exista.
+UPLOAD_FOLDER = os.path.join(app.root_path, 'static', 'uploads')
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}  # Extensões permitidas
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+
+# Cria a pasta se não existir (seguro em produção/local)
+try:
+    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+except Exception:
+    # Se não for possível criar a pasta, continuamos e deixamos o
+    # erro ser tratado no momento do upload (mais informativo nos logs).
+    pass
 
 def allowed_file(filename):
     """
     Verifica se um arquivo tem uma extensão permitida.
     """
-    return '.' in filename and \
-           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 # -----------------------------------------------------------------
 # FUNÇÃO AUXILIAR PARA VERIFICAR ADMIN (CORRIGIDA)
@@ -472,12 +481,28 @@ def upload_foto():
         # Renomeia o arquivo para ID do usuário.extensão
         filename = f"{idUser}.{file.filename.rsplit('.', 1)[1].lower()}"
         caminho_completo = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-        file.save(caminho_completo)
-        
-        if atualizar_foto_usuario(idUser, filename):
-            flash("Foto de perfil atualizada com sucesso!")
-        else:
-            flash("Erro ao salvar o nome da foto no banco de dados.")
+        try:
+            file.save(caminho_completo)
+        except Exception as e:
+            # Loga o erro para ajudar no debug (PythonAnywhere error log)
+            print(f"Erro ao salvar arquivo de upload: {e}")
+            flash("Erro ao salvar o arquivo no servidor. Verifique permissões e espaço.")
+            return redirect('/perfil')
+
+        try:
+            if atualizar_foto_usuario(idUser, filename):
+                flash("Foto de perfil atualizada com sucesso!")
+            else:
+                # Se não salvou no banco, remove o arquivo salvo para manter consistência
+                if os.path.exists(caminho_completo):
+                    os.remove(caminho_completo)
+                flash("Erro ao salvar o nome da foto no banco de dados.")
+        except Exception as e:
+            # Em caso de erro ao atualizar DB, remove arquivo salvo e logue o erro
+            print(f"Erro ao atualizar foto no banco: {e}")
+            if os.path.exists(caminho_completo):
+                os.remove(caminho_completo)
+            flash("Erro interno ao atualizar a foto. Veja os logs para detalhes.")
     else:
         flash("Tipo de arquivo não permitido. Use JPG, JPEG, PNG ou GIF.")
         
