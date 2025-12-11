@@ -471,7 +471,8 @@ def upload_foto():
     if file and allowed_file(file.filename):
         # Renomeia o arquivo para ID do usuário.extensão
         filename = f"{idUser}.{file.filename.rsplit('.', 1)[1].lower()}"
-        file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+        caminho_completo = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+        file.save(caminho_completo)
         
         if atualizar_foto_usuario(idUser, filename):
             flash("Foto de perfil atualizada com sucesso!")

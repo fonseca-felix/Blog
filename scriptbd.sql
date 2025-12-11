@@ -4,13 +4,15 @@ CREATE DATABASE blog_feliz;
 USE blog_feliz;
 
 CREATE TABLE user (
-    idUser INT PRIMARY KEY AUTO_INCREMENT,
+    idUser INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(50) NOT NULL,
     username VARCHAR(15) NOT NULL UNIQUE,
     senha VARCHAR(255) NOT NULL,
     foto VARCHAR(100),
     dataCadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    ativo BOOLEAN DEFAULT 1;
+    ativo BOOLEAN DEFAULT 1,
+    biografia VARCHAR(500),
+    admin BOOLEAN DEFAULT 0
 );
 
 CREATE TABLE post(
